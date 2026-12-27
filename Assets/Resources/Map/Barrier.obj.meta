@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: b4574b075d432c31e657ab7bf31ada67
+ModelImporter:
+  serializedVersion: 22200
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: m6
+    second: {fileID: 2100000, guid: 32634f8fe29f8afe1832ba0b04cd5d37, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
