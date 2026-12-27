@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[ExecuteAlways]
 public class CharacterVisual : MonoBehaviour
 {
     [SerializeField] private GameObject characterPrefab;
@@ -10,7 +11,7 @@ public class CharacterVisual : MonoBehaviour
     public Animator Animator { get; private set; }
     private bool built;
 
-    private void Awake()
+    private void OnEnable()
     {
         EnsureBuilt();
     }
@@ -18,6 +19,13 @@ public class CharacterVisual : MonoBehaviour
     public void EnsureBuilt()
     {
         if (built || characterPrefab == null) return;
+        Transform existing = transform.Find("KenneyCharacter");
+        if (existing != null)
+        {
+            built = true;
+            Animator = existing.GetComponentInChildren<Animator>(true);
+            return;
+        }
         built = true;
 
         GameObject character = Instantiate(characterPrefab, transform);
