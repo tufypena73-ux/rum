@@ -18,7 +18,9 @@ public class PlayerController : MonoBehaviour
     private bool isGrounded;
     private bool isSliding;
     private float slideTimer;
-    private Vector3 originalScale;
+    private Vector3 originalColliderSize;
+    private Vector3 originalColliderCenter;
+    private Animator animator;
 
     public float ForwardSpeed => rb != null ? rb.linearVelocity.z : 0f;
 
@@ -26,7 +28,14 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         box = GetComponent<BoxCollider>();
-        originalScale = transform.localScale;
+        originalColliderSize = box.size;
+        originalColliderCenter = box.center;
+        CharacterVisual visual = GetComponentInChildren<CharacterVisual>(true);
+        if (visual != null)
+        {
+            visual.EnsureBuilt();
+            animator = visual.Animator;
+        }
 
         // Without friction the ground and obstacle edges do not slow the player down.
         box.material = new PhysicsMaterial("PlayerNoFriction")
@@ -93,6 +102,7 @@ public class PlayerController : MonoBehaviour
     private void Jump()
     {
         if (isSliding) EndSlide();
+        if (animator != null) animator.SetTrigger("Jump");
         rb.linearDamping = airDrag;
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
         isGrounded = false;
@@ -102,15 +112,17 @@ public class PlayerController : MonoBehaviour
     {
         isSliding = true;
         slideTimer = 0f;
-        transform.localScale = new Vector3(originalScale.x, originalScale.y * 0.5f, originalScale.z);
-        transform.position += Vector3.down * (originalScale.y * 0.25f);
+        box.size = new Vector3(originalColliderSize.x, originalColliderSize.y * 0.5f, originalColliderSize.z);
+        box.center = originalColliderCenter + Vector3.down * (originalColliderSize.y * 0.25f);
+        if (animator != null) animator.SetBool("Sliding", true);
     }
 
     private void EndSlide()
     {
         isSliding = false;
-        transform.position += Vector3.up * (originalScale.y * 0.25f);
-        transform.localScale = originalScale;
+        box.size = originalColliderSize;
+        box.center = originalColliderCenter;
+        if (animator != null) animator.SetBool("Sliding", false);
     }
 
     private void UpdateSlide()
